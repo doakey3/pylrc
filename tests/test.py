@@ -61,6 +61,28 @@ class TestMatches(unittest.TestCase):
             self.assertEqual(lrc_text[32].seconds, 56)
             self.assertEqual(lrc_text[32].milliseconds, 400)
 
+    def test_shift_borrows_from_minutes(self):
+        lyrics = pylrc.parse('[01:00.05]Hello, World!')
+        lyrics[0].shift(milliseconds=-90)
+
+        self.assertEqual(lyrics.toLRC(), '[00:59.96]Hello, World!')
+        self.assertEqual(lyrics[0].time, 59.96)
+
+    def test_shift_borrows_from_hours(self):
+        line = pylrc.parser.LyricLine('[59:59.999]')
+        line.addMillis(1)
+        line.addMillis(-1)
+
+        self.assertEqual((line.hours, line.minutes, line.seconds,
+                          line.milliseconds), (0, 59, 59, 999))
+
+    def test_shift_with_negative_minute(self):
+        line = pylrc.parser.LyricLine('[00:00.00]')
+        line.shift(minutes=-1, milliseconds=40)
+
+        self.assertEqual((line.minutes, line.seconds, line.milliseconds),
+                         (0, -59, -960))
+
     def test_shifting_millis(self):
         line = pylrc.parser.LyricLine(timecode="[2:2.2]", text="")
 
