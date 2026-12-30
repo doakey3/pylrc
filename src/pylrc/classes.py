@@ -59,26 +59,20 @@ class LyricLine:
         self._check()
 
     def _check(self):
-        if self.hours < 0 < self.minutes:
-            self.hours += 1
-            self.minutes -= 60
-        elif self.minutes < 0 < self.hours:
-            self.hours -= 1
-            self.minutes += 60
-        if self.minutes < 0 < self.seconds:
-            self.minutes += 1
-            self.seconds -= 60
-        elif self.seconds < 0 < self.minutes:
-            self.minutes -= 1
-            self.seconds += 60
-        if self.seconds < 0 < self.milliseconds:
-            self.seconds += 1
-            self.milliseconds -= 1000
-        elif self.milliseconds < 0 < self.seconds:
-            self.seconds -= 1
-            self.milliseconds += 1000
-        self.time = sum([(self.hours * 3600), (self.minutes * 60),
-                         self.seconds, (self.milliseconds / 1000)])
+        total_seconds = self.hours * 3600 + self.minutes * 60 + self.seconds
+        total_ms = total_seconds * 1000 + self.milliseconds
+
+        # Borrow across zero-valued units and keep negative offsets signed.
+        sign = -1 if total_ms < 0 else 1
+        seconds, milliseconds = divmod(abs(total_ms), 1000)
+        minutes, seconds = divmod(seconds, 60)
+        hours, minutes = divmod(minutes, 60)
+
+        self.hours = sign * hours
+        self.minutes = sign * minutes
+        self.seconds = sign * seconds
+        self.milliseconds = sign * milliseconds
+        self.time = total_ms / 1000
 
     def __lt__(self, other):
         """For sorting instances of this class"""
